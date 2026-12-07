@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PharmacyManagement.ViewModels"
+        x:Class="PharmacyManagement.Views.Dialogs.LoginDialog"
+        x:DataType="vm:LoginViewModel"
+        Title="Đăng nhập Hệ thống — PharmacyM"
+        Width="420" Height="410"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+
+    <Border Margin="20" Classes="Card" Padding="24">
+        <StackPanel Spacing="14" VerticalAlignment="Center">
+
+            <!-- Header Logo -->
+            <StackPanel Spacing="6" HorizontalAlignment="Center" Margin="0,0,0,4">
+                <Border Width="48" Height="48" CornerRadius="12" Background="#0D9488" HorizontalAlignment="Center">
+                    <TextBlock Text="✚" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="PharmacyM GPP" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="Đăng nhập ca trực Dược sĩ / Thu ngân" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Username -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Tên đăng nhập" FontWeight="Medium" FontSize="12.5" />
+                <TextBox Text="{Binding Username}" Height="36" PlaceholderText="Nhập tài khoản (VD: admin)..." />
+            </StackPanel>
+
+            <!-- Password -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Mật khẩu" FontWeight="Medium" FontSize="12.5" />
+                <TextBox Text="{Binding Password}" PasswordChar="•" Height="36" PlaceholderText="Nhập mật khẩu (demo: admin123)..." />
+            </StackPanel>
+
+            <!-- Thông báo lỗi -->
+            <Border IsVisible="{Binding HasError}"
+                    Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1"
+                    CornerRadius="6" Padding="10,6">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#DC2626" FontSize="12" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Actions -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4,0,0">
+                <Button Grid.Column="0"
+                        Classes="PrimaryButton"
+                        Command="{Binding LoginCommand}"
+                        IsDefault="True"
+                        Height="38"
+                        HorizontalAlignment="Stretch"
+                        Content="Đăng nhập" />
+
+                <Button Grid.Column="1"
+                        Classes="OutlineButton"
+                        Command="{Binding CancelCommand}"
+                        IsCancel="True"
+                        Height="38"
+                        Content="Đóng" />
+            </Grid>
+
+        </StackPanel>
+    </Border>
+</Window>

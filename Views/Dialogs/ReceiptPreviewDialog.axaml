@@ -1,0 +1,149 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PharmacyManagement.ViewModels"
+        x:Class="PharmacyManagement.Views.Dialogs.ReceiptPreviewDialog"
+        x:DataType="vm:ReceiptPreviewViewModel"
+        Title="Xem trước Hóa đơn Bán lẻ — PharmacyM"
+        Width="600" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+
+    <Grid RowDefinitions="*,Auto" Margin="18" RowSpacing="12">
+
+        <!-- Tờ hóa đơn -->
+        <Border Grid.Row="0" Classes="Card" Padding="22">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+
+                    <!-- Tiêu đề Nhà thuốc -->
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding PharmacyName}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#0F172A" />
+                        <TextBlock Text="{Binding PharmacyAddress}" FontSize="11.5" Foreground="#64748B" HorizontalAlignment="Center" />
+                        <TextBlock Text="PHIẾU THANH TOÁN / HÓA ĐƠN BÁN LẺ THUỐC" FontSize="15" FontWeight="Bold"
+                                   Foreground="#0D9488" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <Separator Background="#CBD5E1" />
+
+                    <!-- Thông tin chung hóa đơn -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="12">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding InvoiceCode, StringFormat='Số HĐ: {0}'}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CreatedAt, StringFormat='Ngày giờ: {0}'}" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding CashierName, StringFormat='Dược sĩ: {0}'}" FontSize="12" Foreground="#475569" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PaymentMethod, StringFormat='Thanh toán: {0}'}" FontSize="12" HorizontalAlignment="Right" FontWeight="Medium" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Text="{Binding CustomerName, StringFormat='Khách hàng: {0}'}" FontSize="12" Foreground="#334155" />
+                    </Grid>
+
+                    <TextBlock IsVisible="{Binding HasDoctorInfo}"
+                               Text="{Binding DoctorInfo, StringFormat='Đơn thuốc kê bởi: {0}'}"
+                               FontSize="12" FontStyle="Italic" Foreground="#B91C1C" />
+
+                    <!-- Danh sách mặt hàng -->
+                    <TextBlock Text="1. Chi tiết mặt hàng &amp; Lô xuất FEFO" FontWeight="Bold" FontSize="13" Margin="0,4,0,0" />
+
+                    <DataGrid ItemsSource="{Binding Items}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              MaxHeight="210">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Mặt hàng / Lô xuất" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:ReceiptLineItem">
+                                        <StackPanel Margin="8,4" Spacing="2">
+                                            <TextBlock Text="{Binding MedicineName}" FontWeight="SemiBold" FontSize="12.5" />
+                                            <TextBlock Text="{Binding BatchInfo}" FontSize="11" Foreground="#64748B" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="SL"
+                                                x:DataType="vm:ReceiptLineItem"
+                                                Binding="{Binding QtyAndUnit}"
+                                                Width="75" />
+                            <DataGridTextColumn Header="VAT"
+                                                x:DataType="vm:ReceiptLineItem"
+                                                Binding="{Binding VatRateDisplay}"
+                                                Width="55" />
+                            <DataGridTextColumn Header="Đơn giá"
+                                                x:DataType="vm:ReceiptLineItem"
+                                                Binding="{Binding UnitPriceFormatted}"
+                                                Width="85" />
+                            <DataGridTextColumn Header="Thành tiền"
+                                                x:DataType="vm:ReceiptLineItem"
+                                                Binding="{Binding LineTotalFormatted}"
+                                                Width="95" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Bảng bóc tách thuế GTGT hỗn hợp -->
+                    <TextBlock Text="2. Bảng bóc tách Thuế GTGT hỗn hợp" FontWeight="Bold" FontSize="13" Margin="0,4,0,0" />
+
+                    <DataGrid ItemsSource="{Binding VatSummaryRows}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              MaxHeight="135">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nhóm thuế suất"
+                                                x:DataType="vm:ReceiptVatSummaryRow"
+                                                Binding="{Binding VatGroupLabel}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="Tiền trước thuế"
+                                                x:DataType="vm:ReceiptVatSummaryRow"
+                                                Binding="{Binding PreTaxFormatted}"
+                                                Width="120" />
+                            <DataGridTextColumn Header="Tiền thuế GTGT"
+                                                x:DataType="vm:ReceiptVatSummaryRow"
+                                                Binding="{Binding VatFormatted}"
+                                                Width="115" />
+                            <DataGridTextColumn Header="Cộng nhóm"
+                                                x:DataType="vm:ReceiptVatSummaryRow"
+                                                Binding="{Binding SubTotalFormatted}"
+                                                Width="115" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Tổng cộng chân hóa đơn -->
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Tổng tiền hàng trước thuế:" Foreground="#475569" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding TotalPreTaxFormatted}" FontWeight="Medium" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Tổng tiền thuế GTGT:" Foreground="#475569" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TotalVatFormatted}" FontWeight="Medium" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="TỔNG CỘNG THANH TOÁN:" FontWeight="Bold" FontSize="15" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GrandTotalFormatted}" FontWeight="Bold" FontSize="17" Foreground="#16A34A" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Khách thanh toán:" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CashReceivedFormatted}" FontSize="12" />
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Tiền thừa trả khách:" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ChangeAmountFormatted}" FontSize="12" FontWeight="SemiBold" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="Cảm ơn Quý khách! Vui lòng giữ hóa đơn khi cần đối chiếu hoặc đổi trả thuốc trong vòng 07 ngày."
+                               FontSize="11.5" Foreground="#64748B" TextAlignment="Center" TextWrapping="Wrap" />
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Nút Đóng -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="Bản xem trước mẫu in nhiệt K80 / A5 chuẩn GPP"
+                       FontSize="12" Foreground="#64748B" VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Classes="PrimaryButton"
+                    Command="{Binding CloseCommand}"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Width="120"
+                    Content="Đóng" />
+        </Grid>
+
+    </Grid>
+</Window>

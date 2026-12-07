@@ -1,0 +1,136 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PharmacyManagement.ViewModels"
+        xmlns:views="using:PharmacyManagement.Views"
+        x:Class="PharmacyManagement.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1380" Height="840"
+        MinWidth="1120" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9">
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:DashboardViewModel">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:InventoryViewModel">
+            <views:InventoryView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:PosSalesViewModel">
+            <views:PosSalesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ReportReturnViewModel">
+            <views:ReportReturnView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid ColumnDefinitions="220,*">
+        <!-- Cột trái 220px: Sidebar nền #0F172A -->
+        <Border Grid.Column="0" Background="#0F172A" Padding="14,18">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                <!-- Logo & Tên ứng dụng PharmacyM -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="4,0,4,16">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#0D9488">
+                        <TextBlock Text="✚" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PharmacyM" FontSize="18" FontWeight="Bold" Foreground="#FFFFFF" />
+                        <TextBlock Text="GPP Smart POS" FontSize="11" Foreground="#94A3B8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Thông tin nhân viên & Huy hiệu trạng thái ca -->
+                <Border Grid.Row="1" Background="#1E293B" CornerRadius="8" Padding="10" Margin="0,0,0,18"
+                        BorderBrush="#334155" BorderThickness="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="NHÂN VIÊN ĐANG TRỰC" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                        <TextBlock Text="{Binding CurrentUserDisplay}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="#F8FAFC" TextWrapping="Wrap" />
+                        <Border Background="{Binding ShiftBadgeBackground}"
+                                BorderBrush="{Binding ShiftBadgeBorder}"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                Padding="10,4"
+                                HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding ShiftStatusText}"
+                                       Foreground="{Binding ShiftBadgeForeground}"
+                                       FontSize="11.5"
+                                       FontWeight="Bold" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4 Nút điều hướng chính -->
+                <StackPanel Grid.Row="2" Spacing="6">
+                    <TextBlock Text="ĐIỀU HƯỚNG CHÍNH" FontSize="10.5" FontWeight="Bold"
+                               Foreground="#64748B" Margin="8,0,0,4" />
+
+                    <Button Classes="SidebarButton"
+                            Classes.Active="{Binding IsDashboardActive}"
+                            Command="{Binding NavigateDashboardCommand}"
+                            Content="1. Tổng quan" />
+
+                    <Button Classes="SidebarButton"
+                            Classes.Active="{Binding IsInventoryActive}"
+                            Command="{Binding NavigateInventoryCommand}"
+                            Content="2. Kho &amp; Lô thuốc" />
+
+                    <Button Classes="SidebarButton"
+                            Classes.Active="{Binding IsPosActive}"
+                            Command="{Binding NavigatePosCommand}"
+                            Content="3. Bán hàng POS" />
+
+                    <Button Classes="SidebarButton"
+                            Classes.Active="{Binding IsReportActive}"
+                            Command="{Binding NavigateReportsCommand}"
+                            Content="4. Hóa đơn &amp; Báo cáo" />
+                </StackPanel>
+
+                <!-- Chân Sidebar: Mở / Chốt ca & Đăng xuất -->
+                <StackPanel Grid.Row="3" Spacing="8">
+                    <Separator Background="#1E293B" Margin="0,4,0,6" />
+
+                    <Button Command="{Binding OpenShiftDialogCommand}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Background="#2563EB"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Cursor="Hand"
+                            Content="Mở / Chốt ca" />
+
+                    <Button Command="{Binding LogoutCommand}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            Foreground="#FCA5A5"
+                            FontWeight="SemiBold"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Cursor="Hand"
+                            Content="Đăng xuất" />
+
+                    <TextBlock Text="{Binding DbStatusMessage}"
+                               FontSize="10.5"
+                               Foreground="#64748B"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+        <!-- Cột phải *: Vùng làm việc chính -->
+        <Border Grid.Column="1" Background="#F1F5F9" Padding="20">
+            <ContentControl Content="{Binding CurrentPage}" />
+        </Border>
+    </Grid>
+</Window>

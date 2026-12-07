@@ -1,0 +1,288 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PharmacyManagement.ViewModels"
+             x:Class="PharmacyManagement.Views.ReportReturnView"
+             x:DataType="vm:ReportReturnViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+
+        <StackPanel Grid.Row="0" Spacing="2">
+            <TextBlock Classes="PageTitle" Text="Lịch sử Hóa đơn, Đổi trả Hoàn kho &amp; Báo cáo Lãi gộp" />
+            <TextBlock Text="Quản lý tra cứu chứng từ bán lẻ, hoàn trả theo lô gốc và phân tích lợi nhuận gộp thực tế."
+                       Foreground="#64748B" FontSize="12.5" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Classes="Card" Padding="12">
+            <TabControl>
+
+                <!-- Tab 1: Lịch sử Hóa đơn & Đổi trả -->
+                <TabItem Header="Lịch sử Hóa đơn &amp; Đổi trả">
+                    <Grid RowDefinitions="1*,1.15*" RowSpacing="14" Margin="0,10,0,0">
+
+                        <!-- Nửa trên: Danh sách hóa đơn -->
+                        <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="6">
+                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Danh sách Hóa đơn Bán lẻ" />
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding Invoices}"
+                                      SelectedItem="{Binding SelectedInvoice}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Mã HĐ"
+                                                        x:DataType="vm:InvoiceHistoryRowViewModel"
+                                                        Binding="{Binding InvoiceCode}"
+                                                        Width="165" />
+                                    <DataGridTextColumn Header="Thời gian"
+                                                        x:DataType="vm:InvoiceHistoryRowViewModel"
+                                                        Binding="{Binding CreatedAt}"
+                                                        Width="145" />
+                                    <DataGridTextColumn Header="Khách hàng / Bệnh nhân"
+                                                        x:DataType="vm:InvoiceHistoryRowViewModel"
+                                                        Binding="{Binding CustomerName}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Phương thức"
+                                                        x:DataType="vm:InvoiceHistoryRowViewModel"
+                                                        Binding="{Binding PaymentMethod}"
+                                                        Width="160" />
+                                    <DataGridTextColumn Header="Tổng tiền"
+                                                        x:DataType="vm:InvoiceHistoryRowViewModel"
+                                                        Binding="{Binding TotalAmountFormatted}"
+                                                        Width="135" />
+                                    <DataGridTemplateColumn Header="Trạng thái" Width="145">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:InvoiceHistoryRowViewModel">
+                                                <Border Background="{Binding StatusBg}"
+                                                        CornerRadius="999" Padding="10,3"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Status}"
+                                                               Foreground="{Binding StatusFg}"
+                                                               FontWeight="Bold" FontSize="11.5" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+
+                        <!-- Nửa dưới: Chi tiết dòng hàng & Thao tác Đổi trả -->
+                        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="SectionTitle" Text="Chi tiết Mặt hàng Hóa đơn đang chọn &amp; Đổi trả" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding EstimatedRefundFormatted, StringFormat='Tiền hoàn trả dự kiến: {0}'}"
+                                           FontWeight="Bold" Foreground="#DC2626" FontSize="14" />
+                            </Grid>
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding SelectedInvoiceLines}"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Tên thuốc"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding MedicineName}"
+                                                        IsReadOnly="True"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Lô gốc"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding BatchNumber}"
+                                                        IsReadOnly="True"
+                                                        Width="110" />
+                                    <DataGridTextColumn Header="ĐVT"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding UnitName}"
+                                                        IsReadOnly="True"
+                                                        Width="85" />
+                                    <DataGridTextColumn Header="SL đã mua"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding QtyPurchased}"
+                                                        IsReadOnly="True"
+                                                        Width="95" />
+                                    <DataGridTextColumn Header="Đơn giá"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding UnitPriceFormatted}"
+                                                        IsReadOnly="True"
+                                                        Width="115" />
+                                    <DataGridTextColumn Header="Thành tiền"
+                                                        x:DataType="vm:InvoiceReturnLineViewModel"
+                                                        Binding="{Binding LineTotalFormatted}"
+                                                        IsReadOnly="True"
+                                                        Width="120" />
+                                    <DataGridTemplateColumn Header="SL trả" Width="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:InvoiceReturnLineViewModel">
+                                                <TextBox Text="{Binding ReturnQty}"
+                                                         Width="64" Height="28"
+                                                         TextAlignment="Center"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Hoàn lại kho" Width="115">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:InvoiceReturnLineViewModel">
+                                                <CheckBox IsChecked="{Binding RestoreToStock}"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding ReturnReason}"
+                                         PlaceholderText="Nhập lý do đổi trả (VD: Bệnh nhân dị ứng kháng sinh, bác sĩ điều chỉnh đơn)..." />
+                                <Button Grid.Column="1"
+                                        Classes="DangerButton"
+                                        Command="{Binding ConfirmReturnCommand}"
+                                        Padding="16,9"
+                                        Content="↺ Xác nhận Đổi trả" />
+                            </Grid>
+
+                            <TextBlock Grid.Row="3"
+                                       Text="{Binding ReturnFeedbackMessage}"
+                                       FontSize="12" Foreground="#0D9488" FontWeight="Medium" />
+                        </Grid>
+
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 2: Thống kê Doanh thu & Lãi gộp -->
+                <TabItem Header="Thống kê Doanh thu &amp; Lãi gộp">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Margin="0,10,0,0">
+
+                        <!-- Thanh lọc Từ ngày – Đến ngày -->
+                        <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                CornerRadius="8" Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
+                                <TextBlock Grid.Column="0" Text="Từ ngày:" VerticalAlignment="Center" FontWeight="Medium" />
+                                <DatePicker Grid.Column="1" SelectedDate="{Binding FromDate}" />
+
+                                <TextBlock Grid.Column="2" Text="Đến ngày:" VerticalAlignment="Center" FontWeight="Medium" Margin="6,0,0,0" />
+                                <DatePicker Grid.Column="3" SelectedDate="{Binding ToDate}" />
+
+                                <Button Grid.Column="4"
+                                        Classes="PrimaryButton"
+                                        Command="{Binding FilterReportCommand}"
+                                        Content="Lọc dữ liệu" />
+
+                                <TextBlock Grid.Column="5"
+                                           Text="{Binding ReportStatusMessage}"
+                                           VerticalAlignment="Center"
+                                           FontSize="12" Foreground="#475569"
+                                           Margin="8,0" />
+
+                                <Button Grid.Column="6"
+                                        Classes="SuccessButton"
+                                        Command="{Binding ExportCsvCommand}"
+                                        Padding="14,8"
+                                        Content="⬇ Xuất CSV" />
+                            </Grid>
+                        </Border>
+
+                        <!-- 4 thẻ tài chính -->
+                        <UniformGrid Grid.Row="1" Columns="4" Rows="1">
+                            <Border Classes="Card" Margin="0,0,8,0">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="DOANH THU GỘP" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding GrossRevenueFormatted}" FontSize="21" FontWeight="Bold" Foreground="#2563EB" />
+                                    <TextBlock Text="Tổng doanh thu bán hàng (gồm VAT)" FontSize="11" Foreground="#64748B" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card" Margin="4,0,4,0">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="GIÁ VỐN HÀNG BÁN" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding CogsFormatted}" FontSize="21" FontWeight="Bold" Foreground="#475569" />
+                                    <TextBlock Text="Tính chính xác theo lô thực xuất" FontSize="11" Foreground="#64748B" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card" Margin="4,0,4,0">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="TIỀN HOÀN TRẢ" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding RefundTotalFormatted}" FontSize="21" FontWeight="Bold" Foreground="#DC2626" />
+                                    <TextBlock Text="Giảm trừ doanh thu đổi trả" FontSize="11" Foreground="#64748B" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card" Margin="8,0,0,0">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="LỢI NHUẬN GỘP" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding GrossProfitFormatted}" FontSize="21" FontWeight="Bold" Foreground="#16A34A" />
+                                    <TextBlock Text="Biên lợi nhuận gộp trung bình: 26,2%" FontSize="11" Foreground="#16A34A" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- DataGrid Top thuốc bán chạy -->
+                        <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
+                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Top Thuốc Bán Chạy &amp; Hiệu quả Sinh lời" />
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding TopSellingMedicines}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="#"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding Rank}"
+                                                        Width="55" />
+                                    <DataGridTextColumn Header="Mã thuốc"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding MedicineCode}"
+                                                        Width="95" />
+                                    <DataGridTextColumn Header="Tên biệt dược"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding MedicineName}"
+                                                        Width="*" />
+                                    <DataGridTemplateColumn Header="Phân loại" Width="95">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:TopSellingMedicineRowViewModel">
+                                                <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Classes="BadgeOtc" IsVisible="{Binding IsOtc}">
+                                                        <TextBlock Text="OTC" />
+                                                    </Border>
+                                                    <Border Classes="BadgeEtc" IsVisible="{Binding IsEtc}">
+                                                        <TextBlock Text="ETC" />
+                                                    </Border>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="SL bán quy đổi"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding SoldQtySummary}"
+                                                        Width="185" />
+                                    <DataGridTextColumn Header="Doanh thu"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding RevenueFormatted}"
+                                                        Width="135" />
+                                    <DataGridTextColumn Header="Giá vốn"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding CostFormatted}"
+                                                        Width="135" />
+                                    <DataGridTextColumn Header="Lợi nhuận gộp"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding GrossProfitFormatted}"
+                                                        Width="135" />
+                                    <DataGridTextColumn Header="Tỷ suất LN"
+                                                        x:DataType="vm:TopSellingMedicineRowViewModel"
+                                                        Binding="{Binding MarginFormatted}"
+                                                        Width="95" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+
+                    </Grid>
+                </TabItem>
+
+            </TabControl>
+        </Border>
+
+    </Grid>
+</UserControl>
