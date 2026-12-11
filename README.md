@@ -72,7 +72,8 @@ Khác với các cửa hàng bán lẻ thông thường, hoạt động tại nh
 | **Dependency Injection** | `Microsoft.Extensions.DependencyInjection` | `11.0.0` |
 | **Cơ sở dữ liệu & ORM** | `Microsoft.Data.Sqlite` (WAL Mode) + `Dapper` | `11.0.0` / `2.1.100` |
 | **Bảo mật mật khẩu** | `BCrypt.Net-Next` | `4.2.0` |
-| **Mã QR Thanh toán** | `QRCoder` (`PngByteQRCode` → Avalonia `Bitmap`) | `1.9.0` |
+| **Mã QR Thanh toán** | `QRCoder` (`PngByteQRCode` → Avalonia `Bitmap`, chuẩn EMVCo NAPAS 247) | `1.9.0` |
+| **Nhập/Xuất Excel** | `ClosedXML` (đọc & xuất tệp mẫu `.xlsx` nhiều sheet) | `0.105.1` |
 
 ---
 
@@ -128,14 +129,25 @@ dotnet build
 dotnet run
 ```
 
-### Tài khoản mặc định (Seed DB & Demo UI)
+### Tài khoản mặc định & Nhập dữ liệu
 - **Quản trị viên (Admin):** `admin` / `admin123`
-- **Thu ngân (Demo UI):** `cashier` / `123456`
+- Ứng dụng **không tự động chèn dữ liệu mẫu (mock data)** thuốc/lô/luật tương tác. Bạn có thể tự nhập trực tiếp trên màn hình **Kho & lô thuốc** (`+ Thêm thuốc mới`, `+ Nhập lô mới`) hoặc sử dụng tính năng **Nhập từ Excel (`.xlsx`)**:
+  1. Bấm **⬇ File mẫu Excel** trên thanh công cụ màn hình Kho để tải tệp mẫu chuẩn 4 sheet (`Medicines`, `MedicineUnits`, `MedicineBatches`, `DrugInteractions`) kèm sheet `HuongDan`.
+  2. Điền dữ liệu vào 1 hoặc cả 4 sheet và bấm **⬆ Nhập Excel (.xlsx)** để nạp nguyên tử vào SQLite.
+
+### Kiểm thử tự động & Đóng gói phát hành (Windows x64)
+```bash
+# Chạy toàn bộ bộ kiểm thử tự động (xUnit)
+dotnet test PharmacyManagement.slnx
+
+# Đóng gói bản độc lập 1 file chạy trực tiếp không cần cài .NET SDK
+dotnet publish PharmacyManagement.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish_win64
+```
 
 ---
 
 ## 📈 Tiến độ triển khai
 
 - [x] **Giai đoạn 1 — Nền tảng CSDL & Tầng Data:** Thiết kế đầy đủ Models, cấu hình SQLite WAL Mode, `DatabaseInitializer`, `SeedData` và bộ `Repositories` với Dapper.
-- [x] **Giai đoạn 2 — Hệ thống Giao diện & MVVM Scaffolding:** Xây dựng bộ `AppStyles.axaml` chuẩn Y tế, hoàn thiện `MainWindow`, 4 màn hình nghiệp vụ chính, 3 hộp thoại Modal và toàn bộ `ViewModels` gắn dữ liệu mẫu tương tác trực quan (Compiled Bindings `0 Warnings, 0 Errors`).
-- [ ] **Giai đoạn 3 — Tích hợp Tầng Business Services & CSDL thực tế:** Kết nối thuật toán xuất kho FEFO nguyên tử, lưu đơn hàng/đổi trả vào SQLite, sao lưu nóng CSDL và xuất tệp CSV thực tế.
+- [x] **Giai đoạn 2 — Hệ thống Giao diện & MVVM Scaffolding:** Xây dựng bộ `AppStyles.axaml` chuẩn Y tế, hoàn thiện `MainWindow`, 4 màn hình nghiệp vụ chính, 3 hộp thoại Modal và toàn bộ `ViewModels` (Compiled Bindings `0 Warnings, 0 Errors`).
+- [x] **Giai đoạn 3 — Tích hợp Tầng Business Services, Excel Import & Kiểm thử:** Hoàn thiện toàn bộ nghiệp vụ FEFO nguyên tử (`BEGIN IMMEDIATE` + Optimistic Lock), kiểm tra tương tác thuốc, làm tròn 100đ & bóc tách ngược VAT, VietQR EMVCo (`Vietcombank 1023686467 — HUYNH DUC DAT`), đổi trả hoàn lô gốc & duyệt quá 48h, sao lưu nóng WAL, xuất CSV UTF-8 BOM, nhập dữ liệu từ Excel (`.xlsx`) bằng `ClosedXML` và bộ kiểm thử tự động `PharmacyManagement.Tests`.

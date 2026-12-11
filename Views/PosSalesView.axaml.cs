@@ -1,5 +1,6 @@
 using System;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PharmacyManagement.ViewModels;
 using PharmacyManagement.Views.Dialogs;
@@ -14,6 +15,7 @@ public partial class PosSalesView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        KeyDown += OnViewKeyDown;
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -30,6 +32,42 @@ public partial class PosSalesView : UserControl
         {
             _subscribedVm.RequestPickPrescriptionImage += HandlePickPrescriptionImage;
             _subscribedVm.RequestOpenReceiptPreview += HandleOpenReceiptPreview;
+        }
+    }
+
+    /// <summary>Phím tắt bán hàng nhanh theo FR-03.01: F2 (Tìm kiếm), F9 (Thanh toán), Esc (Xóa tìm kiếm)</summary>
+    private void OnViewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_subscribedVm is null) return;
+
+        switch (e.Key)
+        {
+            case Key.F2:
+                SearchTextBox.Focus();
+                SearchTextBox.SelectAll();
+                e.Handled = true;
+                break;
+
+            case Key.F9:
+                if (_subscribedVm.CheckoutAndPrintCommand.CanExecute(null))
+                {
+                    _subscribedVm.CheckoutAndPrintCommand.Execute(null);
+                    e.Handled = true;
+                }
+                break;
+
+            case Key.Escape:
+                _subscribedVm.ClearSearchOrSelection();
+                e.Handled = true;
+                break;
+
+            case Key.Enter when SearchTextBox.IsFocused:
+                if (_subscribedVm.QuickScanOrAddCommand.CanExecute(null))
+                {
+                    _subscribedVm.QuickScanOrAddCommand.Execute(null);
+                    e.Handled = true;
+                }
+                break;
         }
     }
 

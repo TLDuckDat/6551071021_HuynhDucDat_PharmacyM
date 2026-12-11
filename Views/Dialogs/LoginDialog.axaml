@@ -3,42 +3,48 @@
         xmlns:vm="using:PharmacyManagement.ViewModels"
         x:Class="PharmacyManagement.Views.Dialogs.LoginDialog"
         x:DataType="vm:LoginViewModel"
-        Title="Đăng nhập Hệ thống — PharmacyM"
-        Width="420" Height="410"
+        Title="Đăng nhập hệ thống — PharmacyM"
+        Icon="avares://PharmacyManagement/Resources/Assets/app.ico"
+        Width="390" Height="415"
         CanResize="False"
-        WindowStartupLocation="CenterOwner"
+        WindowStartupLocation="CenterScreen"
         Background="#F1F5F9">
 
-    <Border Margin="20" Classes="Card" Padding="24">
-        <StackPanel Spacing="14" VerticalAlignment="Center">
+    <Border Margin="16" Classes="Card" Padding="20">
+        <StackPanel Spacing="12" VerticalAlignment="Center">
 
             <!-- Header Logo -->
-            <StackPanel Spacing="6" HorizontalAlignment="Center" Margin="0,0,0,4">
-                <Border Width="48" Height="48" CornerRadius="12" Background="#0D9488" HorizontalAlignment="Center">
-                    <TextBlock Text="✚" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <TextBlock Text="PharmacyM GPP" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
-                <TextBlock Text="Đăng nhập ca trực Dược sĩ / Thu ngân" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" />
+            <StackPanel Spacing="5" HorizontalAlignment="Center" Margin="0,0,0,4">
+                <Image Source="avares://PharmacyManagement/Resources/Assets/logo.png"
+                       Width="52" Height="52"
+                       HorizontalAlignment="Center"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <TextBlock Text="PharmacyM GPP" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock Classes="Subtitle" Text="Đăng nhập ca trực" HorizontalAlignment="Center" />
             </StackPanel>
 
             <!-- Username -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Tên đăng nhập" FontWeight="Medium" FontSize="12.5" />
-                <TextBox Text="{Binding Username}" Height="36" PlaceholderText="Nhập tài khoản (VD: admin)..." />
+                <TextBlock Text="Tên đăng nhập" FontWeight="Medium" FontSize="11.5" />
+                <TextBox Text="{Binding Username}" Height="34" PlaceholderText="Nhập tên đăng nhập..." />
             </StackPanel>
 
             <!-- Password -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Mật khẩu" FontWeight="Medium" FontSize="12.5" />
-                <TextBox Text="{Binding Password}" PasswordChar="•" Height="36" PlaceholderText="Nhập mật khẩu (demo: admin123)..." />
+                <TextBlock Text="Mật khẩu" FontWeight="Medium" FontSize="11.5" />
+                <TextBox Text="{Binding Password}" PasswordChar="•" Height="34" PlaceholderText="Nhập mật khẩu..." />
             </StackPanel>
+
+            <!-- Ghi nhớ mật khẩu -->
+            <CheckBox IsChecked="{Binding RememberPassword}"
+                      Content="Ghi nhớ mật khẩu"
+                      Margin="0,-2,0,0" />
 
             <!-- Thông báo lỗi -->
             <Border IsVisible="{Binding HasError}"
                     Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1"
                     CornerRadius="6" Padding="10,6">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#DC2626" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Classes="ErrorText" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
             </Border>
 
             <!-- Actions -->
@@ -46,8 +52,9 @@
                 <Button Grid.Column="0"
                         Classes="PrimaryButton"
                         Command="{Binding LoginCommand}"
+                        IsEnabled="{Binding !IsBusy}"
                         IsDefault="True"
-                        Height="38"
+                        Height="34"
                         HorizontalAlignment="Stretch"
                         Content="Đăng nhập" />
 
@@ -55,7 +62,7 @@
                         Classes="OutlineButton"
                         Command="{Binding CancelCommand}"
                         IsCancel="True"
-                        Height="38"
+                        Height="34"
                         Content="Đóng" />
             </Grid>
 

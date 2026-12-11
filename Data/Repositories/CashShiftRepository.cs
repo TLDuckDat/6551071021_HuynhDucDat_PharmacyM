@@ -13,11 +13,34 @@ namespace PharmacyManagement.Data.Repositories
 
         public CashShiftRepository(IDbConnectionFactory factory) => _factory = factory;
 
-        public async Task<CashShift?> GetOpenShiftAsync()
+        public async Task<CashShift?> GetOpenShiftAsync(DbConnection? existingConn = null, DbTransaction? tx = null)
+        {
+            const string sql = "SELECT * FROM CashShifts WHERE Status = 'Open' ORDER BY Id DESC LIMIT 1;";
+            if (existingConn != null)
+                return await existingConn.QueryFirstOrDefaultAsync<CashShift>(sql, transaction: tx);
+
+            await using var conn = await _factory.CreateConnectionAsync();
+            return await conn.QueryFirstOrDefaultAsync<CashShift>(sql);
+        }
+
+        public async Task<(CashShift Shift, string CashierName)?> GetOpenShiftWithCashierNameAsync()
         {
             await using var conn = await _factory.CreateConnectionAsync();
-            return await conn.QueryFirstOrDefaultAsync<CashShift>(
-                "SELECT * FROM CashShifts WHERE Status = 'Open' ORDER BY Id DESC LIMIT 1;");
+            var row = await conn.QueryFirstOrDefaultAsync<OpenShiftRow>("""
+            SELECT s.*, u.FullName AS CashierName
+            FROM CashShifts s
+            INNER JOIN Users u ON u.Id = s.CashierId
+            WHERE s.Status = 'Open'
+            ORDER BY s.Id DESC
+            LIMIT 1;
+            """);
+
+            return row is null ? null : (row, row.CashierName);
+        }
+
+        private sealed class OpenShiftRow : CashShift
+        {
+            public string CashierName { get; set; } = string.Empty;
         }
 
         public async Task<int> OpenShiftAsync(int cashierId, long openingCash)

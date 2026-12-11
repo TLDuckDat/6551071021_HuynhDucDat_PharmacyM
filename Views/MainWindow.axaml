@@ -5,8 +5,9 @@
         x:Class="PharmacyManagement.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1380" Height="840"
-        MinWidth="1120" MinHeight="700"
+        Icon="avares://PharmacyManagement/Resources/Assets/app.ico"
+        Width="1360" Height="820"
+        MinWidth="1080" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Background="#F1F5F9">
 
@@ -25,68 +26,68 @@
         </DataTemplate>
     </Window.DataTemplates>
 
-    <Grid ColumnDefinitions="220,*">
-        <!-- Cột trái 220px: Sidebar nền #0F172A -->
-        <Border Grid.Column="0" Background="#0F172A" Padding="14,18">
+    <Grid ColumnDefinitions="205,*">
+        <!-- Cột trái 205px: Sidebar nền #0F172A -->
+        <Border Grid.Column="0" Background="#0F172A" Padding="12,14">
             <Grid RowDefinitions="Auto,Auto,*,Auto">
 
                 <!-- Logo & Tên ứng dụng PharmacyM -->
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="4,0,4,16">
-                    <Border Width="38" Height="38" CornerRadius="10" Background="#0D9488">
-                        <TextBlock Text="✚" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="9" Margin="2,0,2,14">
+                    <Image Source="avares://PharmacyManagement/Resources/Assets/logo.png"
+                           Width="34" Height="34"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="PharmacyM" FontSize="18" FontWeight="Bold" Foreground="#FFFFFF" />
-                        <TextBlock Text="GPP Smart POS" FontSize="11" Foreground="#94A3B8" />
+                        <TextBlock Text="PharmacyM" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
+                        <TextBlock Text="GPP Smart POS" FontSize="10" Foreground="#CBD5E1" />
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Thông tin nhân viên & Huy hiệu trạng thái ca -->
-                <Border Grid.Row="1" Background="#1E293B" CornerRadius="8" Padding="10" Margin="0,0,0,18"
+                <Border Grid.Row="1" Background="#1E293B" CornerRadius="8" Padding="9" Margin="0,0,0,14"
                         BorderBrush="#334155" BorderThickness="1">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="NHÂN VIÊN ĐANG TRỰC" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                        <TextBlock Text="{Binding CurrentUserDisplay}" FontSize="12.5" FontWeight="SemiBold"
-                                   Foreground="#F8FAFC" TextWrapping="Wrap" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="NHÂN VIÊN ĐANG TRỰC" FontSize="9.5" FontWeight="Bold" Foreground="#CBD5E1" />
+                        <TextBlock Text="{Binding CurrentUserDisplay}" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="#FFFFFF" TextWrapping="Wrap" />
                         <Border Background="{Binding ShiftBadgeBackground}"
                                 BorderBrush="{Binding ShiftBadgeBorder}"
                                 BorderThickness="1"
                                 CornerRadius="999"
-                                Padding="10,4"
+                                Padding="8,3"
                                 HorizontalAlignment="Left">
                             <TextBlock Text="{Binding ShiftStatusText}"
                                        Foreground="{Binding ShiftBadgeForeground}"
-                                       FontSize="11.5"
+                                       FontSize="10.5"
                                        FontWeight="Bold" />
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- 4 Nút điều hướng chính -->
-                <StackPanel Grid.Row="2" Spacing="6">
-                    <TextBlock Text="ĐIỀU HƯỚNG CHÍNH" FontSize="10.5" FontWeight="Bold"
-                               Foreground="#64748B" Margin="8,0,0,4" />
+                <StackPanel Grid.Row="2" Spacing="5">
+                    <TextBlock Text="ĐIỀU HƯỚNG CHÍNH" FontSize="9.5" FontWeight="Bold"
+                               Foreground="#CBD5E1" Margin="6,0,0,3" />
 
                     <Button Classes="SidebarButton"
                             Classes.Active="{Binding IsDashboardActive}"
+                            IsVisible="{Binding IsAdmin}"
                             Command="{Binding NavigateDashboardCommand}"
                             Content="1. Tổng quan" />
 
                     <Button Classes="SidebarButton"
                             Classes.Active="{Binding IsInventoryActive}"
                             Command="{Binding NavigateInventoryCommand}"
-                            Content="2. Kho &amp; Lô thuốc" />
+                            Content="{Binding InventoryNavLabel}" />
 
                     <Button Classes="SidebarButton"
                             Classes.Active="{Binding IsPosActive}"
                             Command="{Binding NavigatePosCommand}"
-                            Content="3. Bán hàng POS" />
+                            Content="{Binding PosNavLabel}" />
 
                     <Button Classes="SidebarButton"
                             Classes.Active="{Binding IsReportActive}"
                             Command="{Binding NavigateReportsCommand}"
-                            Content="4. Hóa đơn &amp; Báo cáo" />
+                            Content="{Binding ReportNavLabel}" />
                 </StackPanel>
 
                 <!-- Chân Sidebar: Mở / Chốt ca & Đăng xuất -->
@@ -98,9 +99,10 @@
                             HorizontalContentAlignment="Center"
                             Background="#2563EB"
                             Foreground="#FFFFFF"
+                            FontSize="12"
                             FontWeight="SemiBold"
                             CornerRadius="6"
-                            Padding="10,8"
+                            Padding="8,7"
                             Cursor="Hand"
                             Content="Mở / Chốt ca" />
 
@@ -111,25 +113,26 @@
                             BorderBrush="#334155"
                             BorderThickness="1"
                             Foreground="#FCA5A5"
+                            FontSize="12"
                             FontWeight="SemiBold"
                             CornerRadius="6"
-                            Padding="10,8"
+                            Padding="8,7"
                             Cursor="Hand"
                             Content="Đăng xuất" />
 
                     <TextBlock Text="{Binding DbStatusMessage}"
-                               FontSize="10.5"
-                               Foreground="#64748B"
+                               FontSize="10"
+                               Foreground="#CBD5E1"
                                TextWrapping="Wrap"
                                HorizontalAlignment="Center"
-                               Margin="0,4,0,0" />
+                               Margin="0,3,0,0" />
                 </StackPanel>
 
             </Grid>
         </Border>
 
         <!-- Cột phải *: Vùng làm việc chính -->
-        <Border Grid.Column="1" Background="#F1F5F9" Padding="20">
+        <Border Grid.Column="1" Background="#F1F5F9" Padding="14">
             <ContentControl Content="{Binding CurrentPage}" />
         </Border>
     </Grid>

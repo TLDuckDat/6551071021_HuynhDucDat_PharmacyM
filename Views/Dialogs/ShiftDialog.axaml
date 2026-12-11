@@ -4,30 +4,33 @@
         x:Class="PharmacyManagement.Views.Dialogs.ShiftDialog"
         x:DataType="vm:ShiftDialogViewModel"
         Title="{Binding ShiftTitle}"
-        Width="540" Height="560"
+        Icon="avares://PharmacyManagement/Resources/Assets/app.ico"
+        Width="520" Height="530"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="#F1F5F9">
 
-    <Border Margin="18" Classes="Card" Padding="20">
-        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+    <Border Margin="14" Classes="Card" Padding="16">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
 
             <!-- Header & Chuyển đổi chế độ Mở ca / Chốt ca -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Classes="PageTitle" FontSize="17" Text="Quản lý &amp; Đối soát Ca làm việc" />
-                    <TextBlock Text="{Binding CashierName}" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Classes="PageTitle" FontSize="14.5" Text="Quản lý &amp; đối soát ca làm việc" />
+                    <TextBlock Classes="Subtitle" Text="{Binding CashierName}" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <Button Classes="OutlineButton"
                             Command="{Binding SwitchToOpenModeCommand}"
-                            Padding="10,5" FontSize="12"
-                            Content="Chế độ Mở ca" />
+                            IsEnabled="{Binding CanSwitchToOpen}"
+                            Padding="9,4" FontSize="11.5"
+                            Content="Mở ca" />
                     <Button Classes="PrimaryButton"
                             Command="{Binding SwitchToCloseModeCommand}"
-                            Padding="10,5" FontSize="12"
-                            Content="Chế độ Chốt ca" />
+                            IsEnabled="{Binding CanSwitchToClose}"
+                            Padding="9,4" FontSize="11.5"
+                            Content="Chốt ca" />
                 </StackPanel>
             </Grid>
 
@@ -38,28 +41,28 @@
 
                 <!-- 1. Chế độ MỞ CA -->
                 <StackPanel IsVisible="{Binding IsOpenShiftMode}" Spacing="14">
-                    <Border Background="#F0FDFA" BorderBrush="#99F6E4" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <Border Background="#F0FDFA" BorderBrush="#99F6E4" BorderThickness="1" CornerRadius="8" Padding="10">
                         <TextBlock Text="Khai báo tiền mặt đầu ca trong ngăn kéo thu ngân để làm cơ sở đối soát khi bàn giao ca."
-                                   FontSize="12.5" Foreground="#0F766E" TextWrapping="Wrap" />
+                                   FontSize="11.5" Foreground="{StaticResource AccentTextBrush}" TextWrapping="Wrap" />
                     </Border>
 
                     <StackPanel Spacing="5">
                         <TextBlock Text="Quỹ tiền mặt đầu ca (VNĐ) *" FontWeight="SemiBold" />
-                        <TextBox Text="{Binding OpeningCashInput}" Height="38" FontSize="15" FontWeight="Bold"
+                        <TextBox Text="{Binding OpeningCashInput}" Height="34" FontSize="13" FontWeight="Bold"
                                  PlaceholderText="Nhập số tiền mặt đầu ca..." />
                     </StackPanel>
 
                     <StackPanel Spacing="5">
                         <TextBlock Text="Ghi chú bàn giao đầu ca" FontWeight="SemiBold" />
-                        <TextBox Text="{Binding OpenShiftNote}" Height="64" AcceptsReturn="True" TextWrapping="Wrap"
+                        <TextBox Text="{Binding OpenShiftNote}" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
                                  PlaceholderText="Ghi chú mệnh giá tiền lẻ hoặc tình trạng quầy..." />
                     </StackPanel>
 
                     <Button Classes="SuccessButton"
                             Command="{Binding ConfirmOpenShiftCommand}"
                             HorizontalAlignment="Stretch"
-                            Height="42"
-                            Margin="0,8,0,0"
+                            Height="36"
+                            Margin="0,6,0,0"
                             Content="✓ XÁC NHẬN MỞ CA MỚI" />
                 </StackPanel>
 
@@ -68,22 +71,22 @@
                     <!-- Thống kê tiền hệ thống -->
                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="1. Quỹ tiền mặt đầu ca:" Foreground="#475569" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OpeningCashFormatted}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="1. Quỹ tiền mặt đầu ca:" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OpeningCashFormatted}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="2. Doanh thu Tiền mặt trong ca:" Foreground="#475569" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SystemCashSalesFormatted}" FontWeight="SemiBold" Foreground="#16A34A" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="2. Doanh thu tiền mặt trong ca:" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SystemCashSalesFormatted}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="3. Doanh thu Chuyển khoản VietQR:" Foreground="#475569" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SystemTransferSalesFormatted}" FontWeight="SemiBold" Foreground="#2563EB" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="3. Doanh thu chuyển khoản VietQR:" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SystemTransferSalesFormatted}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="4. Hoàn trả tiền mặt (Đổi trả):" Foreground="#475569" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CashRefundFormatted}" FontWeight="SemiBold" Foreground="#DC2626" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="4. Hoàn trả tiền mặt (Đổi trả):" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CashRefundFormatted}" FontWeight="SemiBold" Foreground="{StaticResource DangerTextBrush}" />
 
                             <Separator Grid.Row="4" Grid.ColumnSpan="2" Background="#CBD5E1" Margin="0,2" />
 
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Tiền mặt lý thuyết trong két (1 + 2 - 4):" FontWeight="Bold" />
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ExpectedDrawerCashFormatted}" FontWeight="Bold" FontSize="15" Foreground="#0D9488" />
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Tiền mặt lý thuyết trong két (1 + 2 - 4):" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ExpectedDrawerCashFormatted}" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource AccentTextBrush}" />
                         </Grid>
                     </Border>
 
@@ -91,33 +94,35 @@
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="Tiền mặt thực kiểm (VNĐ) *" FontWeight="SemiBold" />
-                            <TextBox Text="{Binding ActualCashInput}" Height="36" FontWeight="Bold" FontSize="14" />
+                            <TextBox Text="{Binding ActualCashInput}" Height="34" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock Text="Chênh lệch tự động" FontWeight="SemiBold" />
                             <Border Background="#FEF2F2" BorderBrush="#CBD5E1" BorderThickness="1"
-                                    CornerRadius="6" Height="36" Padding="10,0">
+                                    CornerRadius="6" Height="34" Padding="10,0">
                                 <TextBlock Text="{Binding DiscrepancyFormatted}"
                                            VerticalAlignment="Center"
                                            FontWeight="Bold"
-                                           Foreground="#DC2626" />
+                                           Foreground="{StaticResource DangerTextBrush}" />
                             </Border>
                         </StackPanel>
                     </Grid>
 
                     <!-- Ghi chú giải trình -->
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Ghi chú / Giải trình chênh lệch (bắt buộc nếu lệch quỹ)" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ExplanationLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBox Text="{Binding ExplanationNote}"
-                                 Height="56" AcceptsReturn="True" TextWrapping="Wrap"
-                                 PlaceholderText="Nhập lý do thừa/thiếu tiền mặt nếu có..." />
+                                 Background="{Binding ExplanationBackground}"
+                                 Height="52" AcceptsReturn="True" TextWrapping="Wrap"
+                                 PlaceholderText="Nhập tối thiểu 10 ký tự giải trình nếu lệch > 20.000 VNĐ..." />
                     </StackPanel>
 
                     <Button Classes="DangerButton"
                             Command="{Binding ConfirmCloseShiftCommand}"
+                            IsEnabled="{Binding CanConfirmCloseShift}"
                             HorizontalAlignment="Stretch"
-                            Height="42"
+                            Height="36"
                             Content="🔒 XÁC NHẬN CHỐT CA &amp; KHÓA SỔ" />
                 </StackPanel>
 
@@ -126,9 +131,9 @@
             <!-- Footer Validation & Đóng -->
             <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <TextBlock Grid.Column="0"
+                           Classes="ErrorText"
                            IsVisible="{Binding HasValidationMessage}"
                            Text="{Binding ValidationMessage}"
-                           Foreground="#DC2626" FontSize="12" FontWeight="Medium"
                            VerticalAlignment="Center" TextWrapping="Wrap" />
 
                 <Button Grid.Column="1"

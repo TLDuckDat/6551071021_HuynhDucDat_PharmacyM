@@ -41,13 +41,18 @@ public partial class DashboardView : UserControl
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Chọn nơi lưu bản sao lưu CSDL SQLite (.db)",
-            SuggestedFileName = $"pharmacy_backup_{DateTime.Now:yyyyMMdd_HHmm}.db",
-            DefaultExtension = "db"
+            SuggestedFileName = $"pharmacym_backup_{DateTime.Now:yyyyMMdd_HHmm}.db",
+            DefaultExtension = "db",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("SQLite Database (*.db)") { Patterns = new[] { "*.db" } }
+            }
         });
 
-        if (file is not null)
+        var localPath = file?.TryGetLocalPath();
+        if (!string.IsNullOrEmpty(localPath))
         {
-            _subscribedVm.QuickActionFeedback = $"Đã chọn tệp sao lưu CSDL: {file.Name} (sẵn sàng ghi SQLite Backup API).";
+            await _subscribedVm.ExecuteBackupAsync(localPath);
         }
     }
 
@@ -67,9 +72,10 @@ public partial class DashboardView : UserControl
             }
         });
 
-        if (files.Count > 0)
+        var localPath = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (!string.IsNullOrEmpty(localPath))
         {
-            _subscribedVm.QuickActionFeedback = $"Đã chọn tệp khôi phục: {files[0].Name}.";
+            await _subscribedVm.ExecuteRestoreAsync(localPath);
         }
     }
 }

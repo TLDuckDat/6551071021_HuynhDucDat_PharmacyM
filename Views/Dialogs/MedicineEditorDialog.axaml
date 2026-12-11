@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PharmacyManagement.ViewModels"
+        x:Class="PharmacyManagement.Views.Dialogs.MedicineEditorDialog"
+        x:DataType="vm:MedicineEditorViewModel"
+        Title="{Binding DialogTitle}"
+        Icon="avares://PharmacyManagement/Resources/Assets/app.ico"
+        Width="540" Height="500"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+
+    <Border Margin="14" Classes="Card" Padding="16">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+
+            <StackPanel Grid.Row="0" Spacing="2">
+                <TextBlock Classes="PageTitle" FontSize="15" Text="{Binding DialogTitle}" />
+                <TextBlock Classes="Subtitle" Text="Thiết lập thông tin biệt dược, hoạt chất, phân loại OTC/ETC và thuế GTGT." />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="160,*" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Mã thuốc *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding Code}" PlaceholderText="VD: PARA500" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Tên biệt dược / thương mại *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding Name}" PlaceholderText="VD: Paracetamol 500mg" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Tên hoạt chất chính *" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding ActiveIngredient}" PlaceholderText="VD: Paracetamol + Caffeine (tách nhiều hoạt chất bằng dấu +)" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Phân loại *" FontWeight="SemiBold" />
+                            <ComboBox ItemsSource="{Binding CategoryOptions}"
+                                      SelectedItem="{Binding SelectedCategory}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Thuế VAT (%) *" FontWeight="SemiBold" />
+                            <ComboBox ItemsSource="{Binding VatRateOptions}"
+                                      SelectedItem="{Binding SelectedVatRate}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Ngưỡng tồn tối thiểu *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding MinStockBaseInput}" PlaceholderText="50" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Đơn vị cơ sở nhỏ nhất *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding BaseUnitName}" PlaceholderText="Viên / Gói / Ống / Chai" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding IsCreateMode}">
+                            <TextBlock Text="Giá bán lẻ ĐVCS (đã gồm VAT) *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding BaseSalePriceInput}" PlaceholderText="VD: 1500" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="4" IsVisible="{Binding IsCreateMode}">
+                        <TextBlock Text="Mã vạch (Barcode) đơn vị cơ sở (tùy chọn)" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding BaseBarcode}" PlaceholderText="VD: 8935001234567" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0"
+                           Classes="ErrorText"
+                           IsVisible="{Binding HasValidationMessage}"
+                           Text="{Binding ValidationMessage}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+
+                <Button Grid.Column="1"
+                        Classes="OutlineButton"
+                        Command="{Binding CancelCommand}"
+                        IsCancel="True"
+                        Content="Hủy bỏ" />
+
+                <Button Grid.Column="2"
+                        Classes="PrimaryButton"
+                        Command="{Binding SaveCommand}"
+                        IsEnabled="{Binding !IsBusy}"
+                        Content="{Binding ConfirmButtonText}" />
+            </Grid>
+
+        </Grid>
+    </Border>
+</Window>

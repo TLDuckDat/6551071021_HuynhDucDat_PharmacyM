@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Dapper;
 using PharmacyManagement.Data;
@@ -15,14 +15,21 @@ namespace PharmacyManagement.Data.Repositories
         {
             await using var conn = await _factory.CreateConnectionAsync();
             return await conn.QueryFirstOrDefaultAsync<User>(
-                "SELECT * FROM Users WHERE Username = @Username AND IsActive = 1;",
-                new { Username = username.Trim() });
+                "SELECT * FROM Users WHERE LOWER(Username) = @Username AND IsActive = 1;",
+                new { Username = username.Trim().ToLowerInvariant() });
         }
 
         public async Task<IEnumerable<User>> GetAllAsync()
         {
             await using var conn = await _factory.CreateConnectionAsync();
             return await conn.QueryAsync<User>("SELECT * FROM Users ORDER BY Id ASC;");
+        }
+
+        public async Task<IEnumerable<User>> GetActiveAdminsAsync()
+        {
+            await using var conn = await _factory.CreateConnectionAsync();
+            return await conn.QueryAsync<User>(
+                "SELECT * FROM Users WHERE Role = 'Admin' AND IsActive = 1 ORDER BY Id ASC;");
         }
 
         public async Task<int> AddAsync(User user)

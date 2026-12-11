@@ -7,21 +7,20 @@
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
 
         <StackPanel Grid.Row="0" Spacing="2">
-            <TextBlock Classes="PageTitle" Text="Lịch sử Hóa đơn, Đổi trả Hoàn kho &amp; Báo cáo Lãi gộp" />
-            <TextBlock Text="Quản lý tra cứu chứng từ bán lẻ, hoàn trả theo lô gốc và phân tích lợi nhuận gộp thực tế."
-                       Foreground="#64748B" FontSize="12.5" />
+            <TextBlock Classes="PageTitle" Text="Lịch sử hóa đơn, đổi trả &amp; báo cáo lãi gộp" />
+            <TextBlock Classes="Subtitle" Text="Quản lý tra cứu chứng từ bán lẻ, hoàn trả theo lô gốc và phân tích lợi nhuận gộp thực tế." />
         </StackPanel>
 
         <Border Grid.Row="1" Classes="Card" Padding="12">
             <TabControl>
 
-                <!-- Tab 1: Lịch sử Hóa đơn & Đổi trả -->
-                <TabItem Header="Lịch sử Hóa đơn &amp; Đổi trả">
+                <!-- Tab 1: Lịch sử hóa đơn & đổi trả -->
+                <TabItem Header="Lịch sử hóa đơn &amp; đổi trả">
                     <Grid RowDefinitions="1*,1.15*" RowSpacing="14" Margin="0,10,0,0">
 
                         <!-- Nửa trên: Danh sách hóa đơn -->
                         <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="6">
-                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Danh sách Hóa đơn Bán lẻ" />
+                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Danh sách hóa đơn bán lẻ" />
 
                             <DataGrid Grid.Row="1"
                                       ItemsSource="{Binding Invoices}"
@@ -57,7 +56,7 @@
                                                         HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Status}"
                                                                Foreground="{Binding StatusFg}"
-                                                               FontWeight="Bold" FontSize="11.5" />
+                                                               FontWeight="Bold" FontSize="10.5" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -69,10 +68,10 @@
                         <!-- Nửa dưới: Chi tiết dòng hàng & Thao tác Đổi trả -->
                         <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
                             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="SectionTitle" Text="Chi tiết Mặt hàng Hóa đơn đang chọn &amp; Đổi trả" />
+                                <TextBlock Classes="SectionTitle" Text="Chi tiết hóa đơn &amp; đổi trả" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding EstimatedRefundFormatted, StringFormat='Tiền hoàn trả dự kiến: {0}'}"
-                                           FontWeight="Bold" Foreground="#DC2626" FontSize="14" />
+                                           FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}" FontSize="12.5" />
                             </Grid>
 
                             <DataGrid Grid.Row="1"
@@ -139,20 +138,21 @@
                                 <Button Grid.Column="1"
                                         Classes="DangerButton"
                                         Command="{Binding ConfirmReturnCommand}"
-                                        Padding="16,9"
-                                        Content="↺ Xác nhận Đổi trả" />
+                                        Padding="12,6"
+                                        Content="↺ Xác nhận đổi trả" />
                             </Grid>
 
                             <TextBlock Grid.Row="3"
-                                       Text="{Binding ReturnFeedbackMessage}"
-                                       FontSize="12" Foreground="#0D9488" FontWeight="Medium" />
+                                       Classes="StatusText"
+                                       Text="{Binding ReturnFeedbackMessage}" />
                         </Grid>
 
                     </Grid>
                 </TabItem>
 
-                <!-- Tab 2: Thống kê Doanh thu & Lãi gộp -->
-                <TabItem Header="Thống kê Doanh thu &amp; Lãi gộp">
+                <!-- Tab 2: Thống kê doanh thu & lãi gộp -->
+                <TabItem Header="Thống kê doanh thu &amp; lãi gộp"
+                         IsVisible="{Binding CanViewProfitReport}">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Margin="0,10,0,0">
 
                         <!-- Thanh lọc Từ ngày – Đến ngày -->
@@ -171,57 +171,57 @@
                                         Content="Lọc dữ liệu" />
 
                                 <TextBlock Grid.Column="5"
+                                           Classes="Subtitle"
                                            Text="{Binding ReportStatusMessage}"
                                            VerticalAlignment="Center"
-                                           FontSize="12" Foreground="#475569"
                                            Margin="8,0" />
 
                                 <Button Grid.Column="6"
                                         Classes="SuccessButton"
                                         Command="{Binding ExportCsvCommand}"
-                                        Padding="14,8"
+                                        Padding="11,6"
                                         Content="⬇ Xuất CSV" />
                             </Grid>
                         </Border>
 
                         <!-- 4 thẻ tài chính -->
                         <UniformGrid Grid.Row="1" Columns="4" Rows="1">
-                            <Border Classes="Card" Margin="0,0,8,0">
-                                <StackPanel Spacing="5">
-                                    <TextBlock Text="DOANH THU GỘP" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding GrossRevenueFormatted}" FontSize="21" FontWeight="Bold" Foreground="#2563EB" />
-                                    <TextBlock Text="Tổng doanh thu bán hàng (gồm VAT)" FontSize="11" Foreground="#64748B" />
+                            <Border Classes="Card" Margin="0,0,6,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="KpiLabel" Text="DOANH THU GỘP" />
+                                    <TextBlock Text="{Binding GrossRevenueFormatted}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Classes="Caption" Text="Tổng doanh thu bán hàng (gồm VAT)" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Classes="Card" Margin="4,0,4,0">
-                                <StackPanel Spacing="5">
-                                    <TextBlock Text="GIÁ VỐN HÀNG BÁN" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding CogsFormatted}" FontSize="21" FontWeight="Bold" Foreground="#475569" />
-                                    <TextBlock Text="Tính chính xác theo lô thực xuất" FontSize="11" Foreground="#64748B" />
+                            <Border Classes="Card" Margin="3,0,3,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="KpiLabel" Text="GIÁ VỐN HÀNG BÁN" />
+                                    <TextBlock Text="{Binding CogsFormatted}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Classes="Caption" Text="Tính chính xác theo lô thực xuất" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Classes="Card" Margin="4,0,4,0">
-                                <StackPanel Spacing="5">
-                                    <TextBlock Text="TIỀN HOÀN TRẢ" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding RefundTotalFormatted}" FontSize="21" FontWeight="Bold" Foreground="#DC2626" />
-                                    <TextBlock Text="Giảm trừ doanh thu đổi trả" FontSize="11" Foreground="#64748B" />
+                            <Border Classes="Card" Margin="3,0,3,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="KpiLabel" Text="TIỀN HOÀN TRẢ" />
+                                    <TextBlock Text="{Binding RefundTotalFormatted}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}" />
+                                    <TextBlock Classes="Caption" Text="Giảm trừ doanh thu đổi trả" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Classes="Card" Margin="8,0,0,0">
-                                <StackPanel Spacing="5">
-                                    <TextBlock Text="LỢI NHUẬN GỘP" FontSize="11.5" FontWeight="Bold" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding GrossProfitFormatted}" FontSize="21" FontWeight="Bold" Foreground="#16A34A" />
-                                    <TextBlock Text="Biên lợi nhuận gộp trung bình: 26,2%" FontSize="11" Foreground="#16A34A" />
+                            <Border Classes="Card" Margin="6,0,0,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="KpiLabel" Text="LỢI NHUẬN GỘP" />
+                                    <TextBlock Text="{Binding GrossProfitFormatted}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource AccentTextBrush}" />
+                                    <TextBlock Classes="Caption" Text="Doanh thu gộp − Giá vốn − Hoàn trả" />
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
 
                         <!-- DataGrid Top thuốc bán chạy -->
                         <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
-                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Top Thuốc Bán Chạy &amp; Hiệu quả Sinh lời" />
+                            <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Top thuốc bán chạy &amp; hiệu quả sinh lời" />
 
                             <DataGrid Grid.Row="1"
                                       ItemsSource="{Binding TopSellingMedicines}"

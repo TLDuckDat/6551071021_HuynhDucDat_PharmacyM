@@ -1,0 +1,109 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PharmacyManagement.ViewModels"
+        xmlns:models="using:PharmacyManagement.Models"
+        x:Class="PharmacyManagement.Views.Dialogs.BatchImportDialog"
+        x:DataType="vm:BatchImportViewModel"
+        Title="Nhập kho theo Lô mới (Inbound)"
+        Icon="avares://PharmacyManagement/Resources/Assets/app.ico"
+        Width="540" Height="510"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+
+    <Border Margin="14" Classes="Card" Padding="16">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+
+            <StackPanel Grid.Row="0" Spacing="2">
+                <TextBlock Classes="PageTitle" FontSize="15" Text="Lập phiếu nhập lô thuốc mới" />
+                <TextBlock Classes="Subtitle" Text="Hệ thống tự động quy đổi số lượng về đơn vị cơ sở và chuẩn hóa giá vốn theo lô (BR-07)." />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Chọn thuốc nhập kho *" FontWeight="SemiBold" />
+                        <ComboBox ItemsSource="{Binding Medicines}"
+                                  SelectedItem="{Binding SelectedMedicine}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:Medicine">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Số lô (BatchNumber) *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding BatchNumber}" PlaceholderText="VD: LOT-2026-01" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Hạn sử dụng (&gt; hôm nay) *" FontWeight="SemiBold" />
+                            <DatePicker SelectedDate="{Binding ExpiryDate}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,110,*" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Đơn vị nhập *" FontWeight="SemiBold" />
+                            <ComboBox ItemsSource="{Binding AvailableUnits}"
+                                      SelectedItem="{Binding SelectedImportUnit}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MedicineUnit">
+                                        <TextBlock Text="{Binding UnitName}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="SL nhập *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding ImportQtyInput}" PlaceholderText="10" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Đơn giá nhập / ĐV (VNĐ) *" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding ImportPriceInput}" PlaceholderText="VD: 120000" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Nhà cung cấp dược phẩm *" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding SupplierName}" PlaceholderText="VD: Công ty Dược phẩm Hậu Giang" />
+                    </StackPanel>
+
+                    <Border Background="#F0FDFA" BorderBrush="#99F6E4" BorderThickness="1" CornerRadius="8" Padding="10">
+                        <TextBlock Text="{Binding ConversionPreviewText}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentTextBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0"
+                           Classes="ErrorText"
+                           IsVisible="{Binding HasValidationMessage}"
+                           Text="{Binding ValidationMessage}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+
+                <Button Grid.Column="1"
+                        Classes="OutlineButton"
+                        Command="{Binding CancelCommand}"
+                        IsCancel="True"
+                        Content="Hủy bỏ" />
+
+                <Button Grid.Column="2"
+                        Classes="SuccessButton"
+                        Command="{Binding SaveBatchCommand}"
+                        IsEnabled="{Binding !IsBusy}"
+                        Content="✓ LƯU PHIẾU NHẬP" />
+            </Grid>
+
+        </Grid>
+    </Border>
+</Window>

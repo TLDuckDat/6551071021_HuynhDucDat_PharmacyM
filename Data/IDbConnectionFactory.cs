@@ -6,5 +6,6 @@ namespace PharmacyManagement.Data
     public interface IDbConnectionFactory
     {
         Task<DbConnection> CreateConnectionAsync();
+
     }
 }

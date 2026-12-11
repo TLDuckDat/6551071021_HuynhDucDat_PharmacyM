@@ -12,25 +12,38 @@ public partial class LoginDialog : Window
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        Closed += OnWindowClosed;
     }
 
+    // Đăng ký lại sự kiện đóng cửa sổ mỗi khi DataContext thay đổi
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_subscribedVm is not null)
-        {
-            _subscribedVm.CloseRequested -= HandleCloseRequested;
-        }
-
+        Unsubscribe();
         _subscribedVm = DataContext as LoginViewModel;
 
         if (_subscribedVm is not null)
         {
-            _subscribedVm.CloseRequested += HandleCloseRequested;
+            _subscribedVm.CancelRequested += HandleCancelRequested;
         }
     }
 
-    private void HandleCloseRequested(bool result)
+    // Hủy đăng ký sự kiện khi cửa sổ đóng để tránh rò rỉ bộ nhớ
+    private void OnWindowClosed(object? sender, EventArgs e)
     {
-        Close(result);
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
+        if (_subscribedVm is not null)
+        {
+            _subscribedVm.CancelRequested -= HandleCancelRequested;
+            _subscribedVm = null;
+        }
+    }
+
+    private void HandleCancelRequested()
+    {
+        Close(false);
     }
 }

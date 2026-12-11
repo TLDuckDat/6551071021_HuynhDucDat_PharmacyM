@@ -9,8 +9,8 @@
         <!-- Header -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-                <TextBlock Classes="PageTitle" Text="Bán hàng tại quầy POS — Phân bổ Lô FEFO &amp; Tương tác Thuốc" />
-                <TextBlock Text="{Binding PosStatusMessage}" Foreground="#0D9488" FontSize="12.5" FontWeight="Medium" />
+                <TextBlock Classes="PageTitle" Text="Bán hàng POS — Phân bổ lô FEFO &amp; tương tác thuốc" />
+                <TextBlock Classes="StatusText" Text="{Binding PosStatusMessage}" />
             </StackPanel>
         </Grid>
 
@@ -20,36 +20,67 @@
             <!-- Cột trái (65*) -->
             <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
-                <!-- Ô tìm kiếm / quét mã vạch lớn phía trên -->
+                <!-- Ô tìm kiếm / quét mã vạch lớn phía trên (F2) + Danh sách gợi ý -->
                 <Border Grid.Row="0" Classes="Card" Padding="12">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <TextBox Grid.Column="0"
+                            <TextBox x:Name="SearchTextBox"
+                                     Grid.Column="0"
                                      Text="{Binding BarcodeOrSearchText}"
-                                     FontSize="15"
-                                     Height="42"
-                                     PlaceholderText="📷 Quét mã vạch EAN-13 hoặc nhập tên thuốc / hoạt chất (VD: Panadol, Ibuprofen, Listerine)..." />
+                                     FontSize="12.5"
+                                     Height="34"
+                                     PlaceholderText="📷 Quét mã vạch EAN-13 hoặc nhấn F2 tìm tên thuốc / hoạt chất..." />
                             <Button Grid.Column="1"
                                     Classes="PrimaryButton"
-                                    Height="42"
-                                    Padding="18,0"
+                                    Height="34"
+                                    Padding="14,0"
                                     Command="{Binding QuickScanOrAddCommand}"
                                     Content="+ Thêm vào giỏ" />
                         </Grid>
 
-                        <!-- Phím tắt thêm nhanh thuốc mẫu để test trực quan -->
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="Thêm nhanh mẫu:" FontSize="11.5" Foreground="#64748B" VerticalAlignment="Center" />
-                            <Button Classes="OutlineButton" Padding="8,3" FontSize="11.5"
-                                    Command="{Binding AddSamplePanadolCommand}"
-                                    Content="+ Panadol Extra (Tách lô FEFO)" />
-                            <Button Classes="OutlineButton" Padding="8,3" FontSize="11.5"
-                                    Command="{Binding AddSampleIbuprofenCommand}"
-                                    Content="+ Ibuprofen 400mg (Tương tác)" />
-                            <Button Classes="OutlineButton" Padding="8,3" FontSize="11.5"
-                                    Command="{Binding AddSampleListerineCommand}"
-                                    Content="+ Listerine (VAT 10%)" />
-                        </StackPanel>
+                        <!-- Danh sách gợi ý tìm kiếm tức thì -->
+                        <Border IsVisible="{Binding HasSearchResults}"
+                                Background="#F8FAFC"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                MaxHeight="185">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SearchResults}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PosSearchResultItemViewModel">
+                                            <Button Command="{Binding SelectCommand}"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BorderBrush="#E2E8F0"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="10,6"
+                                                    Cursor="Hand">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                                    <Panel Grid.Column="0" VerticalAlignment="Center">
+                                                        <Border Classes="BadgeOtc" IsVisible="{Binding IsOtc}">
+                                                            <TextBlock Text="OTC" />
+                                                        </Border>
+                                                        <Border Classes="BadgeEtc" IsVisible="{Binding IsEtc}">
+                                                            <TextBlock Text="ETC" />
+                                                        </Border>
+                                                    </Panel>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding ActiveIngredient}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Text="{Binding FormattedStock}" FontSize="11"
+                                                               Foreground="{StaticResource AccentTextBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding BasePriceFormatted}" FontSize="11"
+                                                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
                     </StackPanel>
                 </Border>
 
@@ -65,10 +96,10 @@
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="{Binding InteractionTitle}"
                                        Foreground="{Binding InteractionBannerFg}"
-                                       FontWeight="Bold" FontSize="13" />
+                                       FontWeight="Bold" FontSize="12" />
                             <TextBlock Text="{Binding InteractionMessage}"
                                        Foreground="{Binding InteractionBannerFg}"
-                                       FontSize="12" TextWrapping="Wrap" />
+                                       FontSize="11.5" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <Button Grid.Column="1"
@@ -82,7 +113,7 @@
                 <!-- DataGrid Giỏ hàng POS -->
                 <Border Grid.Row="2" Classes="Card" Padding="12">
                     <Grid RowDefinitions="Auto,*" RowSpacing="8">
-                        <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Giỏ hàng POS &amp; Dự kiến Tách lô FEFO" />
+                        <TextBlock Grid.Row="0" Classes="SectionTitle" Text="Giỏ hàng POS &amp; dự kiến tách lô FEFO" />
 
                         <DataGrid Grid.Row="1"
                                   ItemsSource="{Binding CartItems}"
@@ -192,16 +223,16 @@
                                 <Border Classes="BadgeEtc">
                                     <TextBlock Text="BẮT BUỘC ĐƠN THUỐC ETC" />
                                 </Border>
-                                <TextBlock Text="Thông tin Đơn thuốc Kê đơn" FontWeight="Bold" VerticalAlignment="Center" />
+                                <TextBlock Text="Thông tin đơn thuốc kê đơn" FontWeight="Bold" VerticalAlignment="Center" />
                             </StackPanel>
 
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                 <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="Tên bệnh nhân *" FontSize="11.5" Foreground="#475569" />
+                                    <TextBlock Text="Tên bệnh nhân *" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <TextBox Text="{Binding PatientName}" PlaceholderText="Nhập họ tên bệnh nhân..." />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="4">
-                                    <TextBlock Text="Bác sĩ kê đơn *" FontSize="11.5" Foreground="#475569" />
+                                    <TextBlock Text="Bác sĩ kê đơn *" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <TextBox Text="{Binding DoctorName}" PlaceholderText="Họ tên BS / Cơ sở y tế..." />
                                 </StackPanel>
                             </Grid>
@@ -224,7 +255,7 @@
                                     <Grid ColumnDefinitions="44,*" ColumnSpacing="8">
                                         <Border Grid.Column="0" Background="#E2E8F0" CornerRadius="4" ClipToBounds="True">
                                             <Panel>
-                                                <TextBlock Text="RX" FontWeight="Bold" Foreground="#64748B"
+                                                <TextBlock Text="RX" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 <Image Source="{Binding PrescriptionThumbnail}"
                                                        IsVisible="{Binding HasPrescriptionBitmap}"
@@ -233,7 +264,7 @@
                                         </Border>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding PrescriptionFileName}"
-                                                   FontSize="11.5" Foreground="#334155"
+                                                   FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"
                                                    TextWrapping="Wrap"
                                                    VerticalAlignment="Center" />
                                     </Grid>
@@ -245,31 +276,31 @@
                     <!-- 2. Khung Tổng hợp Thanh toán -->
                     <Border Classes="Card">
                         <StackPanel Spacing="8">
-                            <TextBlock Classes="SectionTitle" Text="Tổng hợp Thanh toán &amp; Thuế GTGT" />
+                            <TextBlock Classes="SectionTitle" Text="Tổng hợp thanh toán &amp; thuế GTGT" />
 
                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="5">
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Tiền trước thuế:" Foreground="#475569" />
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding TotalPreTaxFormatted}" FontWeight="SemiBold" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Tiền trước thuế:" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding TotalPreTaxFormatted}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Thuế GTGT 5% (Thuốc):" Foreground="#64748B" FontSize="12" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Vat5Formatted}" FontSize="12" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Thuế GTGT 5% (Thuốc):" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Vat5Formatted}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" />
 
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Thuế GTGT 8% (TPCN / Vitamin):" Foreground="#64748B" FontSize="12" />
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Vat8Formatted}" FontSize="12" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Thuế GTGT 8% (TPCN / Vitamin):" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Vat8Formatted}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" />
 
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Thuế GTGT 10% (Chăm sóc / Vật tư):" Foreground="#64748B" FontSize="12" />
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Vat10Formatted}" FontSize="12" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Thuế GTGT 10% (Chăm sóc / Vật tư):" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Vat10Formatted}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" />
                             </Grid>
 
                             <Separator Background="#E2E8F0" Margin="0,4" />
 
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Grid.Column="0" Text="TỔNG THANH TOÁN" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="0" Text="TỔNG THANH TOÁN" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding GrandTotalFormatted}"
-                                           FontSize="26"
+                                           FontSize="20"
                                            FontWeight="Bold"
-                                           Foreground="#0D9488" />
+                                           Foreground="{StaticResource AccentTextBrush}" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -277,7 +308,7 @@
                     <!-- 3. Phương thức thanh toán -->
                     <Border Classes="Card">
                         <StackPanel Spacing="10">
-                            <TextBlock Classes="SectionTitle" Text="Phương thức Thanh toán" />
+                            <TextBlock Classes="SectionTitle" Text="Phương thức thanh toán" />
 
                             <StackPanel Orientation="Horizontal" Spacing="20">
                                 <RadioButton GroupName="PosPaymentMethod"
@@ -296,14 +327,14 @@
                                     CornerRadius="6" Padding="10">
                                 <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="130,*">
-                                        <TextBlock Grid.Column="0" Text="Tiền khách đưa:" VerticalAlignment="Center" Foreground="#475569" />
+                                        <TextBlock Grid.Column="0" Text="Tiền khách đưa:" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}" />
                                         <TextBox Grid.Column="1" Text="{Binding CashReceivedInput}" FontWeight="Bold" />
                                     </Grid>
                                     <Grid ColumnDefinitions="130,*">
-                                        <TextBlock Grid.Column="0" Text="Tiền thừa trả khách:" VerticalAlignment="Center" Foreground="#475569" />
+                                        <TextBlock Grid.Column="0" Text="Tiền thừa trả khách:" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding ChangeAmountFormatted}"
-                                                   FontSize="15" FontWeight="Bold" Foreground="#2563EB" />
+                                                   FontSize="13" FontWeight="Bold" Foreground="{StaticResource AccentTextBrush}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -311,17 +342,17 @@
                             <!-- Khu vực Chuyển khoản VietQR -->
                             <Border IsVisible="{Binding IsVietQrPayment}"
                                     Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
-                                    CornerRadius="8" Padding="12">
+                                    CornerRadius="8" Padding="10">
                                 <StackPanel Spacing="6" HorizontalAlignment="Center">
-                                    <Border Width="150" Height="150" Background="#FFFFFF"
+                                    <Border Width="140" Height="140" Background="#FFFFFF"
                                             BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="6">
                                         <Image Source="{Binding VietQrBitmap}" Stretch="Uniform" />
                                     </Border>
-                                    <TextBlock Text="MB Bank • 0988 123 456 • NHA THUOC PHARMACYM"
-                                               FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A"
-                                               HorizontalAlignment="Center" />
-                                    <TextBlock Text="Mã QR tự động cập nhật theo tổng tiền hóa đơn"
-                                               FontSize="11" Foreground="#64748B"
+                                    <TextBlock Text="{Binding VietQrAccountSummary}"
+                                               FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock Classes="Caption"
+                                               Text="Mã VietQR chuẩn EMVCo (NAPAS 247) tự cập nhật theo tổng tiền"
                                                HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Border>
@@ -329,11 +360,12 @@
                             <!-- 4. Nút lớn màu xanh lá THANH TOÁN & IN HÓA ĐƠN -->
                             <Button Classes="SuccessButton"
                                     Command="{Binding CheckoutAndPrintCommand}"
+                                    IsEnabled="{Binding !IsBusy}"
                                     HorizontalAlignment="Stretch"
-                                    Height="50"
-                                    FontSize="15.5"
-                                    Margin="0,4,0,0"
-                                    Content="✓ THANH TOÁN &amp; IN HÓA ĐƠN" />
+                                    Height="40"
+                                    FontSize="13"
+                                    Margin="0,2,0,0"
+                                    Content="✓ THANH TOÁN &amp; IN HÓA ĐƠN (F9)" />
                         </StackPanel>
                     </Border>
 

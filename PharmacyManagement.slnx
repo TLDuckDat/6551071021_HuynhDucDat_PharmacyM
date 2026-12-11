@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="PharmacyManagement.csproj" />
+  <Project Path="PharmacyManagement.Tests/PharmacyManagement.Tests.csproj" />
 </Solution>
